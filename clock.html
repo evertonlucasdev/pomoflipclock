@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Clock</title>
+	<link rel="icon" id="favicon" type="image/x-icon" href="icos/ico-pomodoro.ico" />
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link
+		href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;600&family=DM+Sans:wght@300;400;500&display=swap"
+		rel="stylesheet" />
+	<style>
+		*,
+		*::before,
+		*::after {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+		}
+
+		:root {
+			--bg: #0d0d0d;
+			--surface: #161616;
+			--surface-2: #1e1e1e;
+			--border: rgba(255, 255, 255, 0.07);
+			--border-lit: rgba(255, 255, 255, 0.14);
+			--text: #f0ede8;
+			--text-muted: rgba(240, 237, 232, 0.6);
+			--accent: #e8c87a;
+			--accent-dim: rgba(232, 200, 122, 0.15);
+			--flip-bg: #1a1a1a;
+			--flip-face: #e8e4dc;
+			--flip-digit: #1a1a1a;
+			--flip-line: rgba(0, 0, 0, 0.6);
+			--flip-shadow: rgba(0, 0, 0, 0.85);
+			--ctrl-bg: rgba(255, 255, 255, 0.05);
+			--ctrl-border: rgba(255, 255, 255, 0.12);
+		}
+
+		/* ─── LIGHT MODE ─── */
+		body.light {
+			--bg: #f0ece4;
+			--surface: #e6e1d7;
+			--surface-2: #dcd7cd;
+			--border: rgba(0, 0, 0, 0.07);
+			--border-lit: rgba(0, 0, 0, 0.16);
+			--text: #1a1814;
+			--text-muted: rgba(26, 24, 20, 0.48);
+			--accent: #a07820;
+			--accent-dim: rgba(160, 120, 32, 0.13);
+			--flip-bg: #2c2c2c;
+			--flip-face: #1e1e1e;
+			--flip-digit: #f0ece4;
+			--flip-shadow: rgba(0, 0, 0, 0.22);
+			--ctrl-bg: rgba(0, 0, 0, 0.04);
+			--ctrl-border: rgba(0, 0, 0, 0.13);
+		}
+
+		body.light::after {
+			opacity: 0 !important;
+		}
+
+		body.light header {
+			background: rgba(240, 236, 228, 0.95);
+		}
+
+		body.light .flip-sep span {
+			box-shadow: 0 0 10px var(--accent);
+		}
+
+		body.light #tz-select {
+			background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='rgba(0,0,0,0.32)'/%3E%3C/svg%3E");
+		}
+
+		body.light #tz-select option {
+			background: #f0ece4;
+			color: #1a1814;
+		}
+
+		body.light .footer {
+			border-color: rgba(0, 0, 0, 0.07);
+		}
+
+		body.light .footer a,
+		body.light .footer p {
+			color: rgba(26, 24, 20, 0.38);
+		}
+
+		body.light .seg-btn:hover {
+			border-color: rgba(0, 0, 0, 0.22);
+		}
+
+		body.light .seg-btn.active {
+			border-color: rgba(160, 120, 32, 0.28);
+		}
+
+		body.light .hbtn:hover {
+			border-color: rgba(0, 0, 0, 0.22);
+			background: rgba(0, 0, 0, 0.07);
+		}
+
+		/* ─── THEME COLORS ─── */
+		body.theme-white {
+			--accent: #e0dbd0;
+		}
+
+		body.theme-red {
+			--accent: #e07c78;
+		}
+
+		body.theme-yellow {
+			--accent: #e8c87a;
+		}
+
+		body.theme-green {
+			--accent: #7adbb8;
+		}
+
+		body.theme-blue {
+			--accent: #7aace8;
+		}
+
+		body.theme-purple {
+			--accent: #b07ae8;
+		}
+
+		body.light.theme-white {
+			--accent: #888;
+		}
+
+		body.light.theme-red {
+			--accent: #c04040;
+		}
+
+		body.light.theme-yellow {
+			--accent: #a07820;
+		}
+
+		body.light.theme-green {
+			--accent: #1e8050;
+		}
+
+		body.light.theme-blue {
+			--accent: #1f5ab0;
+		}
+
+		body.light.theme-purple {
+			--accent: #6a40c0;
+		}
+
+		/* ─── BASE ─── */
+		html,
+		body {
+			height: 100%;
+		}
+
+		body {
+			font-family: 'DM Sans', sans-serif;
+			background: var(--bg);
+			color: var(--text);
+			display: flex;
+			flex-direction: column;
+			overflow: hidden;
+			transition: background 0.4s, color 0.3s;
+		}
+
+		/* Scanlines */
+		body::after {
+			content: '';
+			position: fixed;
+			inset: 0;
+			background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.022) 2px, rgba(0, 0, 0, 0.022) 4px);
+			pointer-events: none;
+			z-index: 9998;
+		}
+
+		.glow {
+			position: fixed;
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%, -55%);
+			width: 800px;
+			height: 500px;
+			background: radial-gradient(ellipse, rgba(232, 200, 122, 0.045) 0%, transparent 65%);
+			pointer-events: none;
+			z-index: 0;
+			transition: background 0.4s;
+		}
+
+		body.light .glow {
+			background: radial-gradient(ellipse, rgba(160, 120, 32, 0.05) 0%, transparent 65%);
+		}
+
+		/* ─── HEADER ─── */
+		header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 18px 32px;
+			border-bottom: 1px solid var(--border);
+			position: sticky;
+			top: 0;
+			z-index: 50;
+			background: rgba(13, 13, 13, 0.92);
+			backdrop-filter: blur(12px);
+			transition: background 0.4s ease, border-color 0.3s ease;
+		}
+
+		.logo {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			text-decoration: none;
+			flex-shrink: 0;
+		}
+
+		.logo-mark {
+			width: 28px;
+			height: 28px;
+			background: var(--accent);
+			border-radius: 6px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			transition: background 0.3s;
+			flex-shrink: 0;
+		}
+
+		.logo-mark svg {
+			width: 15px;
+			height: 15px;
+			color: #1a1a1a;
+		}
+
+		.logo-name {
+			font-family: 'Bebas Neue', sans-serif;
+			font-size: 1.4rem;
+			letter-spacing: 0.12em;
+			color: var(--text);
+		}
+
+		.hdr-right {
+			display: flex;
+			align-items: center;
+			gap: 16px;
+		}
+
+		.hbtn {
+			background: var(--surface);
+			border: 1px solid var(--border-lit);
+			border-radius: 6px;
+			color: var(--text-muted);
+			cursor: pointer;
+			display: flex;
+			align-items: center;
+			gap: 7px;
+			font-family: 'DM Sans', sans-serif;
+			font-size: 0.8rem;
+			padding: 7px 14px;
+			transition: all 0.2s;
+			letter-spacing: 0.04em;
+		}
+
+		.hbtn svg {
+			width: 13px;
+			height: 13px;
+			flex-shrink: 0;
+		}
+
+		.hbtn:hover {
+			color: var(--text);
+			border-color: rgba(255, 255, 255, 0.22);
+			background: rgba(255, 255, 255, 0.08);
+		}
+
+		.hbtn-accent {
+			background: var(--accent-dim);
+			border-color: rgba(232, 200, 122, 0.25);
+			color: var(--accent);
+		}
+
+		.hbtn-accent:hover {
+			background: rgba(232, 200, 122, 0.22);
+			border-color: rgba(232, 200, 122, 0.45);
+			color: var(--accent);
+		}
+
+		body.light .hbtn-accent {
+			background: var(--accent-dim);
+			border-color: rgba(160, 120, 32, 0.25);
+			color: var(--accent);
+		}
+
+		body.light .hbtn-accent:hover {
+			background: rgba(160, 120, 32, 0.18);
+			color: var(--accent);
+		}
+
+		.hbtn-icon {
+			padding: 7px 9px;
+		}
+
+		.hbtn-icon svg {
+			width: 14px;
+			height: 14px;
+		}
+
+		/* ─── MAIN ─── */
+		main {
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			position: relative;
+			z-index: 1;
+			padding: 20px 16px 0;
+			gap: 0;
+			overflow: hidden;
+		}
+
+		.above-clock {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			margin-bottom: 22px;
+		}
+
+		.above-line {
+			width: 100px;
+			height: 1px;
+			background: var(--border-lit);
+		}
+
+		#clock-tz-label {
+			font-family: 'IBM Plex Mono', monospace;
+			font-size: 0.68rem;
+			letter-spacing: 0.2em;
+			text-transform: uppercase;
+			color: var(--text-muted);
+		}
+
+		/* ─── FLIP CLOCK ─── */
+		.flip-clock {
+			display: flex;
+			align-items: center;
+			gap: clamp(10px, 1.5vw, 22px);
+			user-select: none;
+			margin-bottom: 18px;
+		}
+
+		.flip-sep {
+			display: flex;
+			flex-direction: column;
+			gap: clamp(12px, 2vw, 22px);
+			padding-bottom: 6px;
+			flex-shrink: 0;
+		}
+
+		.flip-sep span {
+			width: clamp(7px, 1vw, 11px);
+			height: clamp(7px, 1vw, 11px);
+			background: var(--accent);
+			border-radius: 50%;
+			box-shadow: 0 0 10px var(--accent), 0 0 22px rgba(232, 200, 122, 0.28);
+			animation: dotPulse 2.2s ease-in-out infinite alternate;
+			transition: background 0.3s, box-shadow 0.3s;
+		}
+
+		.flip-sep span:last-child {
+			animation-delay: 0.7s;
+		}
+
+		@keyframes dotPulse {
+			from {
+				opacity: 0.5;
+			}
+
+			to {
+				opacity: 1;
+				box-shadow: 0 0 16px var(--accent), 0 0 32px rgba(232, 200, 122, 0.38);
+			}
+		}
+
+		/* ─── FLIP CARD ─── */
+		/*
+Estrutura idêntica ao script.js original:
+.flip-card__upper    — topo estático (mostra newVal)
+.flip-card__lower    — baixo estático (mostra oldVal → newVal após anim)
+.flip-leaf           — folha que CAI  (mostra oldVal) — anima 0→-90deg
+.flip-leaf-lower     — folha que SOBE (mostra newVal) — anima 90→0deg com delay
+*/
+		.fc-wrap {
+			position: relative;
+			width: clamp(78px, 10.5vw, 152px);
+			height: clamp(102px, 13.8vw, 200px);
+			flex-shrink: 0;
+			perspective: 600px;
+			/* necessário para rotateX funcionar em 3D */
+		}
+
+		/* Halves compartilhadas */
+		.flip-card__upper,
+		.flip-card__lower,
+		.flip-leaf,
+		.flip-leaf-lower {
+			position: absolute;
+			left: 0;
+			right: 0;
+			height: 50%;
+			overflow: hidden;
+			background: var(--flip-face);
+			backface-visibility: hidden;
+			-webkit-backface-visibility: hidden;
+			transition: background 0.4s;
+		}
+
+		/* Topo estático */
+		.flip-card__upper {
+			top: 0;
+			border-radius: 10px 10px 0 0;
+			z-index: 2;
+		}
+
+		/* Fundo estático */
+		.flip-card__lower {
+			top: 50%;
+			border-radius: 0 0 10px 10px;
+			border-top: 3px solid var(--flip-line);
+			z-index: 2;
+		}
+
+		/* Dígito dentro das halves — full-card centrado, cortado pelo overflow:hidden */
+		.flip-card__upper .flip-digit,
+		.flip-leaf .flip-digit {
+			position: absolute;
+			left: 0;
+			width: 100%;
+			top: 0;
+			height: clamp(102px, 13.8vw, 200px);
+			line-height: clamp(102px, 13.8vw, 200px);
+			font-family: 'Bebas Neue', sans-serif;
+			font-size: clamp(78px, 10.5vw, 152px);
+			color: var(--flip-digit);
+			text-align: center;
+			letter-spacing: -0.02em;
+			transition: color 0.4s;
+			pointer-events: none;
+		}
+
+		.flip-card__lower .flip-digit,
+		.flip-leaf-lower .flip-digit {
+			position: absolute;
+			left: 0;
+			width: 100%;
+			bottom: 0;
+			height: clamp(102px, 13.8vw, 200px);
+			line-height: clamp(102px, 13.8vw, 200px);
+			font-family: 'Bebas Neue', sans-serif;
+			font-size: clamp(78px, 10.5vw, 152px);
+			color: var(--flip-digit);
+			text-align: center;
+			letter-spacing: -0.02em;
+			transition: color 0.4s;
+			pointer-events: none;
+		}
+
+		/* Sheens */
+		.flip-card__upper::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background: linear-gradient(160deg, rgba(255, 255, 255, 0.09) 0%, transparent 55%);
+			border-radius: inherit;
+			pointer-events: none;
+		}
+
+		.flip-card__lower::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background: linear-gradient(to bottom, rgba(0, 0, 0, 0.08), transparent);
+			pointer-events: none;
+		}
+
+		/* Sombra do card */
+		.fc-wrap::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			border-radius: 10px;
+			box-shadow: 0 18px 52px var(--flip-shadow), 0 3px 10px rgba(0, 0, 0, 0.55);
+			pointer-events: none;
+			z-index: 10;
+		}
+
+		.fc-wrap::after {
+			content: '';
+			position: absolute;
+			bottom: -8px;
+			left: 50%;
+			transform: translateX(-50%);
+			width: 78%;
+			height: 4px;
+			background: rgba(0, 0, 0, 0.42);
+			filter: blur(5px);
+			border-radius: 50%;
+			z-index: 0;
+		}
+
+		/* ── FOLHAS ANIMADAS ── */
+		/* flip-leaf: cai de 0 → -90deg */
+		.flip-leaf {
+			top: 0;
+			border-radius: 10px 10px 0 0;
+			transform-origin: bottom center;
+			z-index: 20;
+			display: none;
+		}
+
+		.flip-leaf::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background: linear-gradient(160deg, rgba(255, 255, 255, 0.09) 0%, transparent 55%);
+			pointer-events: none;
+			border-radius: inherit;
+		}
+
+		@keyframes flipDown {
+			0% {
+				transform: rotateX(0deg);
+			}
+
+			100% {
+				transform: rotateX(-90deg);
+			}
+		}
+
+		.flip-leaf.animating {
+			display: block;
+			animation: flipDown 0.32s cubic-bezier(0.55, 0, 0.45, 1) forwards;
+		}
+
+		/* sombra que escurece conforme a folha cai */
+		.flip-leaf.animating::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.6) 100%);
+			animation: leafShadow 0.32s ease forwards;
+		}
+
+		@keyframes leafShadow {
+			0% {
+				opacity: 0;
+			}
+
+			50% {
+				opacity: 1;
+			}
+
+			100% {
+				opacity: 0;
+			}
+		}
+
+		/* flip-leaf-lower: sobe de 90 → 0deg com delay de 0.16s */
+		.flip-leaf-lower {
+			top: 50%;
+			border-radius: 0 0 10px 10px;
+			border-top: 3px solid var(--flip-line);
+			transform-origin: top center;
+			z-index: 19;
+			display: none;
+		}
+
+		@keyframes flipUp {
+			0% {
+				transform: rotateX(90deg);
+			}
+
+			100% {
+				transform: rotateX(0deg);
+			}
+		}
+
+		.flip-leaf-lower.animating {
+			display: block;
+			animation: flipUp 0.32s cubic-bezier(0.55, 0, 0.45, 1) 0.16s both;
+		}
+
+		/* ─── SECONDS ROW ─── */
+		.srow {
+			display: flex;
+			align-items: center;
+			gap: clamp(6px, 0.8vw, 12px);
+			margin-bottom: 22px;
+			transition: opacity 0.3s;
+		}
+
+		.srow.hidden {
+			opacity: 0;
+			pointer-events: none;
+		}
+
+		.ssep {
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			padding-bottom: 3px;
+		}
+
+		.ssep span {
+			width: 5px;
+			height: 5px;
+			background: var(--accent);
+			border-radius: 50%;
+			opacity: 0.55;
+			transition: background 0.3s;
+		}
+
+		/* small card — mesma estrutura, tamanho menor */
+		.sc-wrap {
+			position: relative;
+			width: clamp(42px, 5.5vw, 72px);
+			height: clamp(55px, 7.2vw, 94px);
+			flex-shrink: 0;
+			perspective: 400px;
+		}
+
+		.sc-wrap .flip-card__upper,
+		.sc-wrap .flip-card__lower,
+		.sc-wrap .flip-leaf,
+		.sc-wrap .flip-leaf-lower {
+			background: var(--flip-face);
+		}
+
+		.sc-wrap .flip-card__upper {
+			border-radius: 7px 7px 0 0;
+		}
+
+		.sc-wrap .flip-card__lower {
+			border-radius: 0 0 7px 7px;
+			border-top: 2px solid var(--flip-line);
+		}
+
+		.sc-wrap .flip-card__upper .flip-digit,
+		.sc-wrap .flip-leaf .flip-digit {
+			height: clamp(55px, 7.2vw, 94px);
+			line-height: clamp(55px, 7.2vw, 94px);
+			font-size: clamp(42px, 5.5vw, 72px);
+		}
+
+		.sc-wrap .flip-card__lower .flip-digit,
+		.sc-wrap .flip-leaf-lower .flip-digit {
+			height: clamp(55px, 7.2vw, 94px);
+			line-height: clamp(55px, 7.2vw, 94px);
+			font-size: clamp(42px, 5.5vw, 72px);
+		}
+
+		.sc-wrap .flip-leaf {
+			border-radius: 7px 7px 0 0;
+		}
+
+		.sc-wrap .flip-leaf-lower {
+			border-radius: 0 0 7px 7px;
+			border-top: 2px solid var(--flip-line);
+		}
+
+		.sc-wrap::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			border-radius: 7px;
+			box-shadow: 0 10px 28px var(--flip-shadow), 0 2px 6px rgba(0, 0, 0, 0.5);
+			pointer-events: none;
+			z-index: 10;
+		}
+
+		.sc-wrap::after {
+			content: '';
+			position: absolute;
+			bottom: -6px;
+			left: 50%;
+			transform: translateX(-50%);
+			width: 78%;
+			height: 3px;
+			background: rgba(0, 0, 0, 0.38);
+			filter: blur(4px);
+			border-radius: 50%;
+			z-index: 0;
+		}
+
+		.sc-wrap .flip-leaf.animating {
+			display: block;
+			animation: flipDown 0.28s cubic-bezier(0.55, 0, 0.45, 1) forwards;
+		}
+
+		.sc-wrap .flip-leaf-lower.animating {
+			display: block;
+			animation: flipUp 0.28s cubic-bezier(0.55, 0, 0.45, 1) 0.14s both;
+		}
+
+		/* ─── AM/PM BADGE ─── */
+		.ampm-badge {
+			display: none;
+			flex-direction: column;
+			align-items: center;
+			justify-content: flex-end;
+			gap: 6px;
+			padding-bottom: 8px;
+			flex-shrink: 0;
+			align-self: stretch;
+		}
+
+		.ampm-badge.visible {
+			display: flex;
+		}
+
+		.ampm-part {
+			font-family: 'IBM Plex Mono', monospace;
+			font-size: clamp(0.62rem, 1.1vw, 0.92rem);
+			letter-spacing: 0.18em;
+			text-transform: uppercase;
+			color: var(--text-muted);
+			opacity: 0.4;
+			transition: opacity 0.3s, color 0.3s;
+			line-height: 1;
+		}
+
+		.ampm-part.active {
+			color: var(--accent);
+			opacity: 1;
+		}
+
+		body.fs .ampm-badge {
+			padding-bottom: 14px;
+			gap: 10px;
+		}
+
+		body.fs .ampm-part {
+			font-size: clamp(0.8rem, 1.4vw, 1.2rem);
+		}
+
+		/* ─── OPTIONS BAR ─── */
+		.options-bar {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			flex-wrap: wrap;
+			gap: 10px;
+			padding: 12px 20px;
+		}
+
+		.opt-group {
+			display: flex;
+			align-items: center;
+			gap: 7px;
+		}
+
+		.opt-label {
+			font-family: 'IBM Plex Mono', monospace;
+			font-size: 0.62rem;
+			letter-spacing: 0.14em;
+			text-transform: uppercase;
+			color: var(--text-muted);
+		}
+
+		.seg-btns {
+			display: flex;
+			gap: 2px;
+		}
+
+		.seg-btn {
+			font-family: 'IBM Plex Mono', monospace;
+			font-size: 0.68rem;
+			letter-spacing: 0.09em;
+			text-transform: uppercase;
+			background: var(--ctrl-bg);
+			border: 1px solid var(--ctrl-border);
+			border-radius: 5px;
+			padding: 5px 12px;
+			color: var(--text-muted);
+			cursor: pointer;
+			transition: all 0.18s;
+		}
+
+		.seg-btn:hover {
+			color: var(--text);
+			border-color: rgba(255, 255, 255, 0.2);
+		}
+
+		.seg-btn.active {
+			background: var(--accent-dim);
+			color: var(--accent);
+			border-color: rgba(232, 200, 122, 0.28);
+		}
+
+		.opt-divider {
+			width: 1px;
+			height: 22px;
+			background: var(--border-lit);
+			flex-shrink: 0;
+		}
+
+		.theme-dots {
+			display: flex;
+			gap: 6px;
+			align-items: center;
+		}
+
+		.tdot {
+			width: 20px;
+			height: 20px;
+			border-radius: 50%;
+			cursor: pointer;
+			border: 2px solid transparent;
+			transition: transform 0.18s, border-color 0.18s;
+			flex-shrink: 0;
+		}
+
+		.tdot:hover {
+			transform: scale(1.18);
+		}
+
+		.tdot.sel {
+			border-color: var(--text);
+		}
+
+		.tz-grp {
+			display: flex;
+			align-items: center;
+			gap: 7px;
+		}
+
+		#tz-globe svg {
+			width: 13px;
+			height: 13px;
+			color: var(--text-muted);
+		}
+
+		#tz-select {
+			background: var(--ctrl-bg);
+			border: 1px solid var(--ctrl-border);
+			border-radius: 5px;
+			color: var(--text-muted);
+			font-family: 'IBM Plex Mono', monospace;
+			font-size: 0.68rem;
+			letter-spacing: 0.05em;
+			padding: 5px 26px 5px 9px;
+			outline: none;
+			cursor: pointer;
+			transition: all 0.18s;
+			appearance: none;
+			-webkit-appearance: none;
+			background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='rgba(255,255,255,0.28)'/%3E%3C/svg%3E");
+			background-repeat: no-repeat;
+			background-position: right 8px center;
+			max-width: 200px;
+			min-width: 100px;
+		}
+
+		#tz-select:hover {
+			color: var(--text);
+			border-color: rgba(255, 255, 255, 0.22);
+		}
+
+		#tz-select option {
+			background: #1c1c1e;
+			color: #f0ede8;
+		}
+
+		/* ─── FOOTER ─── */
+		.site-footer {
+			border-top: 1px solid var(--border);
+			padding: 22px 32px;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 6px;
+			text-align: center;
+		}
+
+		.footer-email {
+			display: inline-flex;
+			align-items: center;
+			gap: 7px;
+			font-family: 'IBM Plex Mono', monospace;
+			font-size: 0.72rem;
+			letter-spacing: 0.06em;
+			color: var(--accent);
+			text-decoration: none;
+			opacity: 0.8;
+			transition: opacity 0.2s;
+		}
+
+		.footer-email:hover {
+			opacity: 1;
+		}
+
+		.footer-email svg {
+			width: 13px;
+			height: 13px;
+			flex-shrink: 0;
+		}
+
+		.footer-copy {
+			font-family: 'IBM Plex Mono', monospace;
+			font-size: 0.65rem;
+			letter-spacing: 0.1em;
+			color: var(--text-muted);
+			opacity: 0.7;
+		}
+
+		.footer-dev {
+			font-family: 'IBM Plex Mono', monospace;
+			font-size: 0.65rem;
+			letter-spacing: 0.08em;
+			color: var(--text-muted);
+			opacity: 0.6;
+		}
+
+		/* Footer light mode */
+		body.light .footer-email {
+			color: var(--accent);
+		}
+
+		body.light .footer-copy {
+			color: var(--text-muted);
+		}
+
+		body.light .footer-dev {
+			color: var(--text-muted);
+		}
+
+		body.light .site-footer {
+			border-color: rgba(0, 0, 0, 0.07);
+		}
+
+		body.light .fs-exit {
+			color: rgba(0, 0, 0, 0.6);
+		}
+
+		@media (max-width: 480px) {
+			.site-footer {
+				padding: 18px 20px;
+			}
+		}
+
+		/* ─── FULLSCREEN ─── */
+		body.fs header,
+		body.fs .options-bar,
+		body.fs .site-footer {
+			display: none !important;
+		}
+
+		body.fs main {
+			padding: 0;
+			justify-content: center;
+		}
+
+		body.fs .fc-wrap {
+			width: clamp(110px, min(20vw, 22vh), 260px);
+			height: clamp(144px, min(26vw, 28.5vh), 340px);
+		}
+
+		body.fs .fc-wrap .flip-card__upper .flip-digit,
+		body.fs .fc-wrap .flip-leaf .flip-digit {
+			font-size: clamp(110px, min(20vw, 22vh), 260px);
+			height: clamp(144px, min(26vw, 28.5vh), 340px);
+			line-height: clamp(144px, min(26vw, 28.5vh), 340px);
+		}
+
+		body.fs .fc-wrap .flip-card__lower .flip-digit,
+		body.fs .fc-wrap .flip-leaf-lower .flip-digit {
+			font-size: clamp(110px, min(20vw, 22vh), 260px);
+			height: clamp(144px, min(26vw, 28.5vh), 340px);
+			line-height: clamp(144px, min(26vw, 28.5vh), 340px);
+		}
+
+		body.fs .flip-clock {
+			gap: clamp(12px, 2vw, 32px);
+		}
+
+		body.fs .flip-sep span {
+			width: 12px;
+			height: 12px;
+		}
+
+		body.fs .flip-sep {
+			gap: 22px;
+		}
+
+		body.fs .above-clock {
+			margin-bottom: 28px;
+		}
+
+		.fs-exit {
+			display: none;
+			position: fixed;
+			bottom: 24px;
+			right: 24px;
+			font-family: 'IBM Plex Mono', monospace;
+			font-size: 0.85rem;
+			letter-spacing: 0.12em;
+			text-transform: uppercase;
+			color: rgba(255, 255, 255, 0.4);
+			cursor: pointer;
+			transition: color 0.2s;
+			z-index: 10;
+		}
+
+		.fs-exit:hover {
+			color: rgba(255, 255, 255, 0.5);
+		}
+
+		body.fs .fs-exit {
+			display: block;
+		}
+
+		@media (max-width: 600px) {
+			header {
+				padding: 0 16px;
+			}
+
+			.logo-name {
+				font-size: 1.1rem;
+			}
+
+			.hbtn span {
+				display: none;
+			}
+
+			.options-bar {
+				gap: 7px;
+				padding: 10px 12px;
+			}
+
+			.footer {
+				padding: 12px 16px;
+			}
+		}
+	</style>
+</head>
+
+<body>
+
+	<div class="glow"></div>
+
+	<!-- ═══════════ HEADER ═══════════ -->
+	<header>
+		<a class="logo" href="index.html">
+			<div class="logo-mark">
+				<svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+					<path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM0 8a8 8 0 1116 0A8 8 0 010 8z" />
+					<path
+						d="M7.25 4.75a.75.75 0 011.5 0v3.5l2.5 1.5a.75.75 0 01-.75 1.3L7.5 9.25A.75.75 0 017.25 8.5V4.75z" />
+				</svg>
+			</div>
+			<span class="logo-name">Pomo Flip Clock</span>
+		</a>
+		<div class="hdr-right">
+			<button class="hbtn" onclick="window.location.href='index.html'">
+				<span>Pomodoro</span>
+				<svg fill="#F0EDF899" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 16 16">
+					<path
+						d="M2.75 1h10.5a.75.75 0 0 1 0 1.5h-.75v1.25a4.75 4.75 0 0 1-1.9 3.8l-.333.25a.25.25 0 0 0 0 .4l.333.25a4.75 4.75 0 0 1 1.9 3.8v1.25h.75a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1 0-1.5h.75v-1.25a4.75 4.75 0 0 1 1.9-3.8l.333-.25a.25.25 0 0 0 0-.4L5.4 7.55a4.75 4.75 0 0 1-1.9-3.8V2.5h-.75a.75.75 0 0 1 0-1.5ZM11 2.5H5v1.25c0 1.023.482 1.986 1.3 2.6l.333.25c.934.7.934 2.1 0 2.8l-.333.25a3.251 3.251 0 0 0-1.3 2.6v1.25h6v-1.25a3.251 3.251 0 0 0-1.3-2.6l-.333-.25a1.748 1.748 0 0 1 0-2.8l.333-.25a3.251 3.251 0 0 0 1.3-2.6Z" />
+				</svg>
+				<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+					stroke-width="2">
+					<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+				</svg>
+			</button>
+			<button class="hbtn hbtn-accent" id="btn-fs" onclick="toggleFS()">
+				<svg id="fs-icon-expand" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+					stroke="currentColor" stroke-width="2">
+					<path stroke-linecap="round" d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3" />
+				</svg>
+				<svg id="fs-icon-shrink" style="display:none" xmlns="http://www.w3.org/2000/svg" fill="none"
+					viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+					<path stroke-linecap="round" d="M4 14h3v3M4 10h3V7M20 14h-3v3M20 10h-3V7" />
+				</svg>
+				<span id="fs-label" data-i18n-clock="fullscreen">Fullscreen</span>
+			</button>
+			<button class="hbtn hbtn-icon" onclick="toggleLanguageClock()" title="Switch language">
+				<span id="clock-lang-flag">🇺🇸</span>
+				<span id="clock-lang-label">EN</span>
+			</button>
+			<button class="hbtn hbtn-icon" onclick="toggleTheme()" title="Toggle theme">
+				<svg id="c-sun" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+					stroke-width="2" style="display:none">
+					<circle cx="12" cy="12" r="5" />
+					<path stroke-linecap="round"
+						d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+				</svg>
+				<svg id="c-moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+					stroke="currentColor" stroke-width="2">
+					<path stroke-linecap="round" stroke-linejoin="round"
+						d="M21 12.79A9 9 0 1111.21 3a7 7 0 109.79 9.79z" />
+				</svg>
+			</button>
+		</div>
+	</header>
+
+	<!-- ═══════════ MAIN ═══════════ -->
+	<main>
+
+		<div class="above-clock">
+			<div class="above-line"></div>
+			<span id="clock-tz-label">UTC</span>
+			<div class="above-line"></div>
+		</div>
+
+		<!-- BIG FLIP CLOCK HH:MM -->
+		<div class="flip-clock">
+
+			<!-- H tens -->
+			<div class="fc-wrap">
+				<div class="flip-card__upper">
+					<div class="flip-digit" id="fc-h1-upper">0</div>
+				</div>
+				<div class="flip-card__lower">
+					<div class="flip-digit" id="fc-h1-lower">0</div>
+				</div>
+				<div class="flip-leaf">
+					<div class="flip-digit" id="fc-h1-leaf-digit">0</div>
+				</div>
+				<div class="flip-leaf-lower">
+					<div class="flip-digit" id="fc-h1-leaf-lower-digit">0</div>
+				</div>
+			</div>
+
+			<!-- H units -->
+			<div class="fc-wrap">
+				<div class="flip-card__upper">
+					<div class="flip-digit" id="fc-h2-upper">0</div>
+				</div>
+				<div class="flip-card__lower">
+					<div class="flip-digit" id="fc-h2-lower">0</div>
+				</div>
+				<div class="flip-leaf">
+					<div class="flip-digit" id="fc-h2-leaf-digit">0</div>
+				</div>
+				<div class="flip-leaf-lower">
+					<div class="flip-digit" id="fc-h2-leaf-lower-digit">0</div>
+				</div>
+			</div>
+
+			<div class="flip-sep"><span></span><span></span></div>
+
+			<!-- M tens -->
+			<div class="fc-wrap">
+				<div class="flip-card__upper">
+					<div class="flip-digit" id="fc-m1-upper">0</div>
+				</div>
+				<div class="flip-card__lower">
+					<div class="flip-digit" id="fc-m1-lower">0</div>
+				</div>
+				<div class="flip-leaf">
+					<div class="flip-digit" id="fc-m1-leaf-digit">0</div>
+				</div>
+				<div class="flip-leaf-lower">
+					<div class="flip-digit" id="fc-m1-leaf-lower-digit">0</div>
+				</div>
+			</div>
+
+			<!-- M units -->
+			<div class="fc-wrap">
+				<div class="flip-card__upper">
+					<div class="flip-digit" id="fc-m2-upper">0</div>
+				</div>
+				<div class="flip-card__lower">
+					<div class="flip-digit" id="fc-m2-lower">0</div>
+				</div>
+				<div class="flip-leaf">
+					<div class="flip-digit" id="fc-m2-leaf-digit">0</div>
+				</div>
+				<div class="flip-leaf-lower">
+					<div class="flip-digit" id="fc-m2-leaf-lower-digit">0</div>
+				</div>
+			</div>
+
+			<!-- AM/PM -->
+			<div class="ampm-badge" id="ampm-badge">
+				<span class="ampm-part" id="ampm-am">AM</span>
+				<span class="ampm-part" id="ampm-pm">PM</span>
+			</div>
+
+		</div>
+
+		<!-- SECONDS ROW -->
+		<div class="srow" id="sec-row">
+			<div class="ssep"><span></span><span></span></div>
+
+			<!-- S tens -->
+			<div class="sc-wrap">
+				<div class="flip-card__upper">
+					<div class="flip-digit" id="fc-s1-upper">0</div>
+				</div>
+				<div class="flip-card__lower">
+					<div class="flip-digit" id="fc-s1-lower">0</div>
+				</div>
+				<div class="flip-leaf">
+					<div class="flip-digit" id="fc-s1-leaf-digit">0</div>
+				</div>
+				<div class="flip-leaf-lower">
+					<div class="flip-digit" id="fc-s1-leaf-lower-digit">0</div>
+				</div>
+			</div>
+
+			<!-- S units -->
+			<div class="sc-wrap">
+				<div class="flip-card__upper">
+					<div class="flip-digit" id="fc-s2-upper">0</div>
+				</div>
+				<div class="flip-card__lower">
+					<div class="flip-digit" id="fc-s2-lower">0</div>
+				</div>
+				<div class="flip-leaf">
+					<div class="flip-digit" id="fc-s2-leaf-digit">0</div>
+				</div>
+				<div class="flip-leaf-lower">
+					<div class="flip-digit" id="fc-s2-leaf-lower-digit">0</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- OPTIONS BAR -->
+		<div class="options-bar">
+			<div class="opt-group">
+				<span class="opt-label" data-i18n-clock="format">Formato</span>
+				<div class="seg-btns">
+					<button class="seg-btn" id="btn-24h" onclick="setFormat(true)">24h</button>
+					<button class="seg-btn" id="btn-12h" onclick="setFormat(false)">12h</button>
+				</div>
+			</div>
+			<div class="opt-divider"></div>
+			<div class="opt-group">
+				<span class="opt-label" data-i18n-clock="seconds">Segundos</span>
+				<div class="seg-btns">
+					<button class="seg-btn" id="btn-son" onclick="setSeconds(true)">On</button>
+					<button class="seg-btn" id="btn-soff" onclick="setSeconds(false)">Off</button>
+				</div>
+			</div>
+			<div class="opt-divider"></div>
+			<div class="opt-group">
+				<span class="opt-label" data-i18n-clock="color">Cor</span>
+				<div class="theme-dots">
+					<div class="tdot" data-theme="theme-white" style="background:#e0dbd0"
+						onclick="setThemeColor('theme-white')"></div>
+					<div class="tdot" data-theme="theme-red" style="background:#e07c78"
+						onclick="setThemeColor('theme-red')"></div>
+					<div class="tdot" data-theme="theme-yellow" style="background:#e8c87a"
+						onclick="setThemeColor('theme-yellow')"></div>
+					<div class="tdot" data-theme="theme-green" style="background:#7adbb8"
+						onclick="setThemeColor('theme-green')"></div>
+					<div class="tdot" data-theme="theme-blue" style="background:#7aace8"
+						onclick="setThemeColor('theme-blue')"></div>
+					<div class="tdot" data-theme="theme-purple" style="background:#b07ae8"
+						onclick="setThemeColor('theme-purple')"></div>
+				</div>
+			</div>
+			<div class="opt-divider"></div>
+			<div class="tz-grp">
+				<span id="tz-globe">
+					<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+						stroke-width="2">
+						<circle cx="12" cy="12" r="9" />
+						<path stroke-linecap="round"
+							d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18" />
+					</svg>
+				</span>
+				<select id="tz-select" onchange="onTzChange()"></select>
+			</div>
+		</div>
+
+	</main>
+
+	<!-- ═══════════ FOOTER ═══════════ -->
+	<footer class="site-footer">
+		<a class="footer-email" href="mailto:evertonlucas.dev@gmail.com">
+			<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+				stroke-width="2">
+				<path stroke-linecap="round" stroke-linejoin="round"
+					d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+			</svg>
+			evertonlucas.dev@gmail.com
+		</a>
+		<span class="footer-copy" data-i18n-clock="footerCopy">© 2026, PomoFlipClock. Todos os direitos
+			reservados.</span>
+		<span class="footer-dev" data-i18n-clock-html="footerDev">Desenvolvido por <a
+				href="https://github.com/evertonlucasdev" target="_blank"
+				style="color:var(--accent);text-decoration:none; opacity:0.7;">Everton Lucas</a>.</span>
+	</footer>
+
+	<div class="fs-exit" onclick="toggleFS()"> [ ESC ] — <span data-i18n-clock="exitFullscreen">sair do
+			fullscreen</span></div>
+
+	<script>
+		/* ═══════════════════════════════════════════════════════════
+		STATE
+		═══════════════════════════════════════════════════════════ */
+		let use24h = localStorage.getItem('cl_format') !== '12';
+		let showSecs = localStorage.getItem('cl_secs') !== 'hide';
+		let tz = localStorage.getItem('cl_tz') || Intl.DateTimeFormat().resolvedOptions().timeZone;
+		let isLight = localStorage.getItem('pf_lightmode') === 'light';
+		let curTheme = localStorage.getItem('pf_theme') || 'theme-yellow';
+		let isFS = false;
+
+		// Últimos dígitos renderizados (igual ao lastDigits do script.js original)
+		const lastDigits = { h1: -1, h2: -1, m1: -1, m2: -1, s1: -1, s2: -1 };
+
+		/* ═══════════════════════════════════════════════════════════
+		FLIP DIGIT — lógica idêntica ao flipDigit() do script.js
+		═══════════════════════════════════════════════════════════ */
+		function flipDigit(id, newVal, oldVal) {
+			const upper = document.getElementById(`fc-${id}-upper`);
+			const lower = document.getElementById(`fc-${id}-lower`);
+			// As folhas animadas são filhos do mesmo fc-wrap, pegar via parent
+			const wrap = upper.closest('.fc-wrap, .sc-wrap');
+			const leaf = wrap.querySelector('.flip-leaf');
+			const leafLower = wrap.querySelector('.flip-leaf-lower');
+			const leafDigit = document.getElementById(`fc-${id}-leaf-digit`);
+			const leafLDigit = document.getElementById(`fc-${id}-leaf-lower-digit`);
+
+			// Se é inicialização forçada (oldVal < 0) apenas escreve o valor
+			if (oldVal < 0 || oldVal === null || oldVal === undefined || oldVal === newVal) {
+				upper.textContent = newVal;
+				lower.textContent = newVal;
+				return;
+			}
+
+			// Exatamente como o script.js original:
+			// upper  = newVal (topo já mostra o próximo)
+			// lower  = oldVal (fundo ainda mostra o antigo, será trocado após anim)
+			// leaf        = cai mostrando oldVal (cobre o upper enquanto cai)
+			// leafLower   = sobe mostrando newVal (revela sob o lower)
+			upper.textContent = newVal;
+			lower.textContent = oldVal;
+			leafDigit.textContent = oldVal;
+			leafLDigit.textContent = newVal;
+
+			// Reseta animação + reflow (igual ao original)
+			leaf.classList.remove('animating');
+			leafLower.classList.remove('animating');
+			void leaf.offsetWidth;
+			void leafLower.offsetWidth;
+
+			// Dispara animação
+			leaf.classList.add('animating');
+			leafLower.classList.add('animating');
+
+			// Após 480ms (0.16s delay + 0.32s duração), atualiza lower e remove classes
+			setTimeout(() => {
+				lower.textContent = newVal;
+				leaf.classList.remove('animating');
+				leafLower.classList.remove('animating');
+			}, 480);
+		}
+
+		/* ═══════════════════════════════════════════════════════════
+		UPDATE CLOCK — análogo ao updateFlipClock() do script.js
+		═══════════════════════════════════════════════════════════ */
+		function updateClock(force) {
+			const now = new Date();
+			const parts = new Intl.DateTimeFormat('en-US', {
+				timeZone: tz, hour: 'numeric', minute: '2-digit',
+				second: '2-digit', hour12: !use24h
+			}).formatToParts(now);
+			const get = t => (parts.find(p => p.type === t) || {}).value || '';
+
+			const h = get('hour').padStart(2, '0');
+			const m = get('minute');
+			const s = get('second');
+
+			const h1 = parseInt(h[0]);
+			const h2 = parseInt(h[1]);
+			const m1 = parseInt(m[0]);
+			const m2 = parseInt(m[1]);
+			const s1 = parseInt(s[0]);
+			const s2 = parseInt(s[1]);
+
+			if (force || h1 !== lastDigits.h1) flipDigit('h1', h1, force ? -1 : lastDigits.h1);
+			if (force || h2 !== lastDigits.h2) flipDigit('h2', h2, force ? -1 : lastDigits.h2);
+			if (force || m1 !== lastDigits.m1) flipDigit('m1', m1, force ? -1 : lastDigits.m1);
+			if (force || m2 !== lastDigits.m2) flipDigit('m2', m2, force ? -1 : lastDigits.m2);
+			if (force || s1 !== lastDigits.s1) flipDigit('s1', s1, force ? -1 : lastDigits.s1);
+			if (force || s2 !== lastDigits.s2) flipDigit('s2', s2, force ? -1 : lastDigits.s2);
+
+			lastDigits.h1 = h1; lastDigits.h2 = h2;
+			lastDigits.m1 = m1; lastDigits.m2 = m2;
+			lastDigits.s1 = s1; lastDigits.s2 = s2;
+
+			document.getElementById('clock-tz-label').textContent =
+				tz.split('/').pop().replace(/_/g, ' ');
+
+			// AM/PM
+			if (!use24h) {
+				const ampm = get('dayperiod') || get('dayPeriod') || '';
+				const isAM = ampm.toLowerCase() === 'am';
+				document.getElementById('ampm-am').classList.toggle('active', isAM);
+				document.getElementById('ampm-pm').classList.toggle('active', !isAM);
+			}
+		}
+
+		/* ═══════════════════════════════════════════════════════════
+		TIMEZONE
+		═══════════════════════════════════════════════════════════ */
+		const TIMEZONES = [
+			"America/Fortaleza", "America/Sao_Paulo", "America/Manaus", "America/Belem",
+			"America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles",
+			"America/Toronto", "America/Mexico_City", "America/Bogota", "America/Lima",
+			"America/Santiago", "America/Buenos_Aires", "America/Caracas", "America/Halifax",
+			"America/Anchorage", "Pacific/Honolulu",
+			"Europe/London", "Europe/Lisbon", "Europe/Madrid", "Europe/Paris", "Europe/Berlin",
+			"Europe/Rome", "Europe/Amsterdam", "Europe/Vienna", "Europe/Warsaw", "Europe/Bucharest",
+			"Europe/Athens", "Europe/Helsinki", "Europe/Stockholm", "Europe/Moscow", "Europe/Istanbul",
+			"Asia/Dubai", "Asia/Karachi", "Asia/Kolkata", "Asia/Bangkok", "Asia/Singapore",
+			"Asia/Hong_Kong", "Asia/Shanghai", "Asia/Tokyo", "Asia/Seoul", "Asia/Jakarta",
+			"Australia/Sydney", "Australia/Melbourne", "Australia/Perth",
+			"Pacific/Auckland", "Pacific/Fiji",
+			"Africa/Cairo", "Africa/Johannesburg", "Africa/Lagos", "Africa/Nairobi",
+			"UTC",
+		];
+
+		function buildTzSelect() {
+			const sel = document.getElementById('tz-select');
+			const list = TIMEZONES.includes(tz) ? TIMEZONES : [tz, ...TIMEZONES];
+			list.forEach(t => {
+				const o = document.createElement('option');
+				o.value = t; o.textContent = t.replace(/_/g, ' ');
+				if (t === tz) o.selected = true;
+				sel.appendChild(o);
+			});
+		}
+
+		function onTzChange() {
+			tz = document.getElementById('tz-select').value;
+			localStorage.setItem('cl_tz', tz);
+			updateClock(true);
+		}
+
+		/* ═══════════════════════════════════════════════════════════
+		CONTROLS
+		═══════════════════════════════════════════════════════════ */
+		function setFormat(is24) {
+			use24h = is24;
+			localStorage.setItem('cl_format', is24 ? '24' : '12');
+			document.getElementById('btn-24h').classList.toggle('active', is24);
+			document.getElementById('btn-12h').classList.toggle('active', !is24);
+			document.getElementById('ampm-badge').classList.toggle('visible', !is24);
+			updateClock(true);
+		}
+
+		function setSeconds(on) {
+			showSecs = on;
+			localStorage.setItem('cl_secs', on ? 'show' : 'hide');
+			document.getElementById('btn-son').classList.toggle('active', on);
+			document.getElementById('btn-soff').classList.toggle('active', !on);
+			document.getElementById('sec-row').classList.toggle('hidden', !on);
+		}
+
+		function setThemeColor(name) {
+			['theme-white', 'theme-red', 'theme-yellow', 'theme-green', 'theme-blue', 'theme-purple']
+				.forEach(c => document.body.classList.remove(c));
+			document.body.classList.add(name);
+			curTheme = name;
+			localStorage.setItem('pf_theme', name);
+			document.querySelectorAll('.tdot').forEach(d => d.classList.toggle('sel', d.dataset.theme === name));
+		}
+
+		function toggleTheme() {
+			isLight = !isLight;
+			document.body.classList.toggle('light', isLight);
+			document.getElementById('c-sun').style.display = isLight ? 'block' : 'none';
+			document.getElementById('c-moon').style.display = isLight ? 'none' : 'block';
+			localStorage.setItem('pf_lightmode', isLight ? 'light' : 'dark');
+		}
+
+		function toggleFS() {
+			isFS = !isFS;
+			document.body.classList.toggle('fs', isFS);
+			document.getElementById('fs-icon-expand').style.display = isFS ? 'none' : 'block';
+			document.getElementById('fs-icon-shrink').style.display = isFS ? 'block' : 'none';
+			document.getElementById('fs-label').textContent = isFS ? tc('exitLabel') : tc('fullscreen');
+			if (isFS && document.documentElement.requestFullscreen)
+				document.documentElement.requestFullscreen().catch(() => { });
+			else if (!isFS && document.exitFullscreen)
+				document.exitFullscreen().catch(() => { });
+		}
+
+		document.addEventListener('keydown', e => { if (e.key === 'Escape' && isFS) toggleFS(); });
+		document.addEventListener('fullscreenchange', () => {
+			if (!document.fullscreenElement && isFS) {
+				isFS = false;
+				document.body.classList.remove('fs');
+				document.getElementById('fs-icon-expand').style.display = 'block';
+				document.getElementById('fs-icon-shrink').style.display = 'none';
+				document.getElementById('fs-label').textContent = tc('fullscreen');
+			}
+		});
+
+		/* ═══════════════════════════════════════════════════════════
+		INIT
+		═══════════════════════════════════════════════════════════ */
+		buildTzSelect();
+
+		if (isLight) {
+			document.body.classList.add('light');
+			document.getElementById('c-sun').style.display = 'block';
+			document.getElementById('c-moon').style.display = 'none';
+		}
+
+		setThemeColor(curTheme);
+		document.getElementById('btn-24h').classList.toggle('active', use24h);
+		document.getElementById('btn-12h').classList.toggle('active', !use24h);
+		document.getElementById('ampm-badge').classList.toggle('visible', !use24h);
+		document.getElementById('btn-son').classList.toggle('active', showSecs);
+		document.getElementById('btn-soff').classList.toggle('active', !showSecs);
+		document.getElementById('sec-row').classList.toggle('hidden', !showSecs);
+
+		// Inicializa com force=true (igual ao updateFlipClock(true) do original)
+		updateClock(true);
+		setInterval(() => updateClock(false), 500);
+
+
+		/* ══════════════════════════════════════════
+		   i18n — clock.html translations
+		══════════════════════════════════════════ */
+		const CLOCK_TRANSLATIONS = {
+			pt: {
+				format: 'Formato',
+				seconds: 'Segundos',
+				color: 'Cor',
+				fullscreen: 'Fullscreen',
+				exitFullscreen: 'sair do fullscreen',
+				exitLabel: 'Sair',
+				footerCopy: '© 2026, PomoFlipClock. Todos os direitos reservados.',
+				footerDev: 'Desenvolvido por <a href="https://github.com/evertonlucasdev" target="_blank" style="color:var(--accent);text-decoration:none;opacity:0.7;">Everton Lucas</a>.',
+			},
+			en: {
+				format: 'Format',
+				seconds: 'Seconds',
+				color: 'Color',
+				fullscreen: 'Fullscreen',
+				exitFullscreen: 'exit fullscreen',
+				exitLabel: 'Exit',
+				footerCopy: '© 2026, PomoFlipClock. All rights reserved.',
+				footerDev: 'Developed by <a href="https://github.com/evertonlucasdev" target="_blank" style="color:var(--accent);text-decoration:none;opacity:0.7;">Everton Lucas</a>.',
+			}
+		};
+
+		let clockLang = localStorage.getItem('pf_lang') || 'pt';
+
+		function tc(key) {
+			return (CLOCK_TRANSLATIONS[clockLang] || CLOCK_TRANSLATIONS['pt'])[key] || key;
+		}
+
+		function applyClockTranslations() {
+			document.documentElement.lang = clockLang;
+
+			document.querySelectorAll('[data-i18n-clock]').forEach(el => {
+				const key = el.getAttribute('data-i18n-clock');
+				if (CLOCK_TRANSLATIONS[clockLang][key] !== undefined) {
+					el.textContent = CLOCK_TRANSLATIONS[clockLang][key];
+				}
+			});
+
+			document.querySelectorAll('[data-i18n-clock-html]').forEach(el => {
+				const key = el.getAttribute('data-i18n-clock-html');
+				if (CLOCK_TRANSLATIONS[clockLang][key] !== undefined) {
+					el.innerHTML = CLOCK_TRANSLATIONS[clockLang][key];
+				}
+			});
+
+			// Lang button
+			const isEn = clockLang === 'en';
+			document.getElementById('clock-lang-flag').textContent = isEn ? '🇧🇷' : '🇺🇸';
+			document.getElementById('clock-lang-label').textContent = isEn ? 'PT' : 'EN';
+
+			// fs-label: only update if not in FS mode
+			if (!isFS) {
+				document.getElementById('fs-label').textContent = tc('fullscreen');
+			}
+		}
+
+		function toggleLanguageClock() {
+			clockLang = clockLang === 'pt' ? 'en' : 'pt';
+			localStorage.setItem('pf_lang', clockLang);
+			applyClockTranslations();
+		}
+
+		// Apply on load
+		applyClockTranslations();
+
+	</script>
+</body>
+
+</html>

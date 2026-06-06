@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>PomoFlip – Focus Timer</title>
+	<link rel="icon" id="favicon" type="image/x-icon" href="icos/ico-pomodoro.ico" />
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link
+		href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap"
+		rel="stylesheet" />
+	<link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="theme-red">
+
+	<div class="layout">
+
+		<!-- ================================================
+		HEADER
+		================================================ -->
+		<header class="site-header">
+			<div class="logo">
+				<div class="logo-mark">
+					<svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+						<path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM0 8a8 8 0 1116 0A8 8 0 010 8z" />
+						<path
+							d="M7.25 4.75a.75.75 0 011.5 0v3.5l2.5 1.5a.75.75 0 01-.75 1.3L7.5 9.25A.75.75 0 017.25 8.5V4.75z" />
+					</svg>
+				</div>
+				<span class="logo-name">Pomo Flip Clock</span>
+			</div>
+
+			<div class="header-right">
+				<span id="live-clock"></span>
+
+				<!-- Clock page link -->
+				<a href="clock.html" class="btn-icon btn-clock-page" id="btn-clock-page" title="World Clock" style="text-decoration:none;">
+					<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+						stroke-width="2">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+					</svg>
+					<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+						stroke-width="2.5" style="width:15px;height:15px;">
+						<circle cx="12" cy="12" r="9" />
+						<path stroke-linecap="round" d="M12 7v5l3 3" />
+					</svg>
+					<span data-i18n="clock">Relógio</span>
+				</a>
+
+				<button class="btn-icon btn-fullscreen" onclick="enterFullscreen()" title="Clock fullscreen">
+					<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+						stroke-width="2">
+						<path stroke-linecap="round" stroke-linejoin="round"
+							d="M4 8V5a1 1 0 011-1h3M4 16v3a1 1 0 001 1h3M16 4h3a1 1 0 011 1v3M16 20h3a1 1 0 001-1v-3" />
+					</svg>
+					<span data-i18n="fullscreen">Tela cheia</span>
+				</button>
+
+				<!-- Language toggle -->
+				<button class="btn-icon" onclick="toggleLanguage()" title="Switch language">
+					<span id="clock-lang-flag">🇺🇸</span>
+					<span id="clock-lang-label">EN</span>
+				</button>
+
+				<button class="btn-icon btn-lightmode" id="btn-lightmode" onclick="toggleLightMode()"
+					title="Toggle light mode">
+					<svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+						stroke="currentColor" stroke-width="2" style="display:none;width:15px;height:15px;">
+						<circle cx="12" cy="12" r="5" />
+						<path stroke-linecap="round"
+							d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+					</svg>
+					<svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+						stroke="currentColor" stroke-width="2" style="width:15px;height:15px;">
+						<path stroke-linecap="round" stroke-linejoin="round"
+							d="M21 12.79A9 9 0 1111.21 3a7 7 0 109.79 9.79z" />
+					</svg>
+				</button>
+
+				<button class="btn-icon" onclick="openSettings()">
+					<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+						stroke-width="2">
+						<path stroke-linecap="round" stroke-linejoin="round"
+							d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+						<circle cx="12" cy="12" r="3" />
+					</svg>
+					<span data-i18n="settings">Configurações</span>
+				</button>
+			</div>
+		</header>
+
+		<!-- ================================================
+CLOCK HERO
+================================================ -->
+		<main class="clock-hero fade-in">
+
+			<!-- Mode tabs -->
+			<div class="mode-tabs">
+				<div class="mode-tab active" data-mode="pomodoro" onclick="switchMode('pomodoro')" data-i18n="pomodoro">Pomodoro</div>
+				<div class="mode-tab" data-mode="short" onclick="switchMode('short')" data-i18n="shortBreak">Pausa Curta</div>
+				<div class="mode-tab" data-mode="long" onclick="switchMode('long')" data-i18n="longBreak">Pausa Longa</div>
+			</div>
+
+			<!-- Session label -->
+			<div class="session-label-wrap">
+				<span class="session-label-line"></span>
+				<p id="session-label">#1 — Hora de focar!</p>
+				<span class="session-label-line"></span>
+			</div>
+
+			<!-- FLIP CLOCK -->
+			<div class="flip-clock">
+
+				<!-- Minutes tens -->
+				<div class="flip-card" id="fc-m10">
+					<div class="flip-card__upper"><span class="flip-digit" id="fc-m10-upper">0</span></div>
+					<div class="flip-card__lower"><span class="flip-digit" id="fc-m10-lower">0</span></div>
+					<div class="flip-leaf" id="fc-m10-leaf"><span class="flip-digit" id="fc-m10-leaf-digit">0</span>
+					</div>
+					<div class="flip-leaf-lower" id="fc-m10-leaf-lower"><span class="flip-digit"
+							id="fc-m10-leaf-lower-digit">0</span></div>
+				</div>
+
+				<!-- Minutes units -->
+				<div class="flip-card" id="fc-m01">
+					<div class="flip-card__upper"><span class="flip-digit" id="fc-m01-upper">0</span></div>
+					<div class="flip-card__lower"><span class="flip-digit" id="fc-m01-lower">0</span></div>
+					<div class="flip-leaf" id="fc-m01-leaf"><span class="flip-digit" id="fc-m01-leaf-digit">0</span>
+					</div>
+					<div class="flip-leaf-lower" id="fc-m01-leaf-lower"><span class="flip-digit"
+							id="fc-m01-leaf-lower-digit">0</span></div>
+				</div>
+
+				<!-- Separator -->
+				<div class="flip-separator"><span></span><span></span></div>
+
+				<!-- Seconds tens -->
+				<div class="flip-card" id="fc-s10">
+					<div class="flip-card__upper"><span class="flip-digit" id="fc-s10-upper">0</span></div>
+					<div class="flip-card__lower"><span class="flip-digit" id="fc-s10-lower">0</span></div>
+					<div class="flip-leaf" id="fc-s10-leaf"><span class="flip-digit" id="fc-s10-leaf-digit">0</span>
+					</div>
+					<div class="flip-leaf-lower" id="fc-s10-leaf-lower"><span class="flip-digit"
+							id="fc-s10-leaf-lower-digit">0</span></div>
+				</div>
+
+				<!-- Seconds units -->
+				<div class="flip-card" id="fc-s01">
+					<div class="flip-card__upper"><span class="flip-digit" id="fc-s01-upper">0</span></div>
+					<div class="flip-card__lower"><span class="flip-digit" id="fc-s01-lower">0</span></div>
+					<div class="flip-leaf" id="fc-s01-leaf"><span class="flip-digit" id="fc-s01-leaf-digit">0</span>
+					</div>
+					<div class="flip-leaf-lower" id="fc-s01-leaf-lower"><span class="flip-digit"
+							id="fc-s01-leaf-lower-digit">0</span></div>
+				</div>
+
+			</div>
+			<!-- END FLIP CLOCK -->
+
+			<!-- Session dots -->
+			<div id="session-dots" class="session-dots-row"></div>
+
+			<!-- Controls -->
+			<div class="controls-row">
+				<button id="btn-startstop" onclick="toggleTimer()">START</button>
+				<button class="btn-skip" onclick="skipSession()">↪ <span data-i18n="skip">Pular</span></button>
+			</div>
+
+		</main>
+
+		<!-- ================================================
+TASKS PANEL
+================================================ -->
+		<div class="bottom-panel">
+			<div class="bottom-panel-inner">
+
+				<div class="tasks-header">
+					<span class="tasks-title" data-i18n="tasks">Tarefas</span>
+					<div class="relative">
+						<button class="btn-icon" onclick="toggleTaskMenu(event)" style="padding:6px 10px;">
+							<svg xmlns="http://www.w3.org/2000/svg" style="width:16px;height:16px;" fill="none"
+								viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+								<path stroke-linecap="round" stroke-linejoin="round"
+									d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+							</svg>
+						</button>
+						<div id="task-menu">
+							<div class="menu-item" onclick="clearCompleted()" data-i18n="clearCompleted">Limpar concluídas</div>
+							<div class="menu-item" onclick="clearAllTasks()" data-i18n="clearAll">Limpar tudo</div>
+						</div>
+					</div>
+				</div>
+
+				<div id="task-list"></div>
+
+				<div id="add-task-area" class="hidden">
+					<input id="task-input" type="text" maxlength="120" data-i18n-placeholder="taskPlaceholder"
+						placeholder="No que você está trabalhando?"
+						onkeydown="handleTaskKey(event)" />
+					<div class="task-input-actions">
+						<button class="btn-add-task" onclick="addTask()" data-i18n="addTask">Adicionar Tarefa</button>
+						<button class="btn-cancel-task" onclick="hideAddTask()" data-i18n="cancel">Cancelar</button>
+					</div>
+				</div>
+
+				<button id="show-add-task-btn" onclick="showAddTask()">
+					<span style="font-size:1.1rem;line-height:1;">+</span>&nbsp; <span data-i18n="addTask">Adicionar Tarefa</span>
+				</button>
+
+			</div>
+		</div>
+
+		<!-- ================================================
+		FOOTER
+		================================================ -->
+		<footer class="site-footer">
+			<a class="footer-email" href="mailto:evertonlucas.dev@gmail.com">
+				<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+					stroke-width="2">
+					<path stroke-linecap="round" stroke-linejoin="round"
+						d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+				</svg>
+				evertonlucas.dev@gmail.com
+			</a>
+			<span class="footer-copy" data-i18n="footerCopy">© 2026, PomoFlipClock. Todos os direitos reservados.</span>
+			<span class="footer-dev" data-i18n-html="footerDev">Desenvolvido por <a href="https://github.com/evertonlucasdev" target="_blank"
+					style="color:var(--accent);text-decoration:none; opacity:0.7;">Everton Lucas</a>.</span>
+		</footer>
+
+	</div><!-- end .layout -->
+
+	<!-- Fullscreen exit hint -->
+	<div class="exit-fullscreen-hint" onclick="exitFullscreen()"> [ ESC ] — <span data-i18n="exitFullscreen">sair da tela cheia</span></div>
+
+	<!-- ================================================
+SETTINGS MODAL
+================================================ -->
+	<div id="settings-modal" role="dialog" aria-modal="true">
+		<div class="settings-panel">
+
+			<div class="settings-header">
+				<h2 data-i18n="settings">Configurações</h2>
+				<button class="btn-close-settings" onclick="closeSettings()">✕</button>
+			</div>
+
+			<!-- Timer durations -->
+			<div class="settings-section">
+				<p class="settings-label" data-i18n="timerLabel">Timer (minutos)</p>
+				<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+					<div style="text-align:center;">
+						<p
+							style="font-size:0.72rem;color:var(--text-muted);margin-bottom:6px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.08em;"
+							data-i18n="pomodoro">Pomodoro</p>
+						<input type="number" id="s-pomo-min" class="settings-input" min="1" max="99" value="50" />
+					</div>
+					<div style="text-align:center;">
+						<p
+							style="font-size:0.72rem;color:var(--text-muted);margin-bottom:6px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.08em;"
+							data-i18n="shortBreak">Pausa Curta</p>
+						<input type="number" id="s-short-min" class="settings-input" min="1" max="99" value="10" />
+					</div>
+					<div style="text-align:center;">
+						<p
+							style="font-size:0.72rem;color:var(--text-muted);margin-bottom:6px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.08em;"
+							data-i18n="longBreak">Pausa Longa</p>
+						<input type="number" id="s-long-min" class="settings-input" min="1" max="99" value="60" />
+					</div>
+				</div>
+			</div>
+
+			<!-- Automation -->
+			<div class="settings-section">
+				<p class="settings-label" data-i18n="automation">Automação</p>
+				<div class="settings-row">
+					<span style="font-size:0.85rem;color:var(--text-muted);" data-i18n="autoBreak">Iniciar Pausas Automaticamente</span>
+					<label class="toggle-switch">
+						<input type="checkbox" id="s-auto-break" />
+						<span class="toggle-track"></span>
+						<span class="toggle-knob"></span>
+					</label>
+				</div>
+				<div class="settings-row">
+					<span style="font-size:0.85rem;color:var(--text-muted);" data-i18n="autoPomo">Iniciar Pomodoros Automaticamente</span>
+					<label class="toggle-switch">
+						<input type="checkbox" id="s-auto-pomo" />
+						<span class="toggle-track"></span>
+						<span class="toggle-knob"></span>
+					</label>
+				</div>
+				<div class="settings-row" style="margin-top:8px;">
+					<span style="font-size:0.85rem;color:var(--text-muted);" data-i18n="longInterval">Intervalo para Pausa Longa</span>
+					<input type="number" id="s-long-interval" class="settings-input" min="1" max="20" value="4" />
+				</div>
+			</div>
+
+			<!-- Alarm sound -->
+			<div class="settings-section">
+				<p class="settings-label" data-i18n="alarmSound">Som do Alarme</p>
+				<div class="settings-row">
+					<span style="font-size:0.85rem;color:var(--text-muted);" data-i18n="sound">Som</span>
+					<div style="display:flex;align-items:center;gap:8px;">
+						<select id="s-alarm-sound" class="settings-select">
+							<option value="digital" data-i18n="digital">Digital</option>
+							<option value="kitchen" data-i18n="kitchen">Cozinha</option>
+							<option value="soft" data-i18n="soft">Suave</option>
+						</select>
+						<button class="btn-preview" onclick="previewAlarm()">▶</button>
+					</div>
+				</div>
+				<div class="settings-row">
+					<span style="font-size:0.85rem;color:var(--text-muted);" data-i18n="volume">Volume</span>
+					<input type="range" id="s-alarm-vol" min="0" max="1" step="0.05" value="0.6" style="width:110px;" />
+				</div>
+				<div class="settings-row">
+					<span style="font-size:0.85rem;color:var(--text-muted);" data-i18n="repeat">Repetições</span>
+					<input type="number" id="s-alarm-repeat" class="settings-input" min="1" max="10" value="3" />
+				</div>
+			</div>
+
+			<!-- Ambient sound -->
+			<div class="settings-section">
+				<p class="settings-label" data-i18n="ambientSound">Som Ambiente</p>
+				<div class="settings-row">
+					<span style="font-size:0.85rem;color:var(--text-muted);" data-i18n="focusSound">Som de Foco</span>
+					<select id="s-focus-sound" class="settings-select" onchange="changeFocusSound()">
+						<option value="none" data-i18n="none">Nenhum</option>
+						<option value="rain" data-i18n="rain">Chuva</option>
+						<option value="white" data-i18n="brownNoise">Ruído Marrom</option>
+					</select>
+				</div>
+			</div>
+
+			<!-- Theme -->
+			<div class="settings-section">
+				<p class="settings-label" data-i18n="themeColor">Cor do Tema</p>
+				<div style="display:flex;gap:12px;">
+					<div class="theme-dot" style="background:#ffffff" data-theme="white"
+						onclick="setTheme('white',this)"></div>
+					<div class="theme-dot" style="background:#c1443d" data-theme="red" onclick="setTheme('red',this)">
+					</div>
+					<div class="theme-dot" style="background:#e8c87a" data-theme="yellow"
+						onclick="setTheme('yellow',this)"></div>
+					<div class="theme-dot selected" style="background:#2d7a4f" data-theme="green"
+						onclick="setTheme('green',this)"></div>
+					<div class="theme-dot" style="background:#2b4fa8" data-theme="blue" onclick="setTheme('blue',this)">
+					</div>
+					<div class="theme-dot" style="background:#6a5acd" data-theme="purple"
+						onclick="setTheme('purple',this)"></div>
+				</div>
+			</div>
+
+			<!-- Display -->
+			<div class="settings-section">
+				<p class="settings-label" data-i18n="display">Exibição</p>
+				<div class="settings-row">
+					<span style="font-size:0.85rem;color:var(--text-muted);" data-i18n="darkWhileRunning">Modo Escuro Durante Execução</span>
+					<label class="toggle-switch">
+						<input type="checkbox" id="s-dark-run" checked />
+						<span class="toggle-track"></span>
+						<span class="toggle-knob"></span>
+					</label>
+				</div>
+				<div class="settings-row">
+					<span style="font-size:0.85rem;color:var(--text-muted);" data-i18n="clockFormat24h">Formato 24h</span>
+					<label class="toggle-switch">
+						<input type="checkbox" id="s-24h" />
+						<span class="toggle-track"></span>
+						<span class="toggle-knob"></span>
+					</label>
+				</div>
+			</div>
+
+			<!-- Save -->
+			<div style="padding:20px 24px;">
+				<button class="btn-save-settings" onclick="saveSettings()" data-i18n="saveSettings">Salvar Configurações</button>
+			</div>
+
+		</div>
+	</div>
+
+	<div id="toast"></div>
+
+	<!-- JS -->
+	<script src="script.js"></script>
+	<script>
+		/* ══════════════════════════════════════════
+		   i18n — translations for index.html
+		══════════════════════════════════════════ */
+		const TRANSLATIONS = {
+			pt: {
+				clock: 'Relógio',
+				fullscreen: 'Tela cheia',
+				settings: 'Configurações',
+				pomodoro: 'Pomodoro',
+				shortBreak: 'Pausa Curta',
+				longBreak: 'Pausa Longa',
+				skip: 'Pular',
+				tasks: 'Tarefas',
+				clearCompleted: 'Limpar concluídas',
+				clearAll: 'Limpar tudo',
+				taskPlaceholder: 'No que você está trabalhando?',
+				addTask: 'Adicionar Tarefa',
+				cancel: 'Cancelar',
+				footerCopy: '© 2026, PomoFlipClock. Todos os direitos reservados.',
+				footerDev: 'Desenvolvido por <a href="https://github.com/evertonlucasdev" target="_blank" style="color:var(--accent);text-decoration:none;opacity:0.7;">Everton Lucas</a>.',
+				exitFullscreen: 'sair da tela cheia',
+				timerLabel: 'Timer (minutos)',
+				automation: 'Automação',
+				autoBreak: 'Iniciar Pausas Automaticamente',
+				autoPomo: 'Iniciar Pomodoros Automaticamente',
+				longInterval: 'Intervalo para Pausa Longa',
+				alarmSound: 'Som do Alarme',
+				sound: 'Som',
+				digital: 'Digital',
+				kitchen: 'Cozinha',
+				soft: 'Suave',
+				volume: 'Volume',
+				repeat: 'Repetições',
+				ambientSound: 'Som Ambiente',
+				focusSound: 'Som de Foco',
+				none: 'Nenhum',
+				rain: 'Chuva',
+				brownNoise: 'Ruído Marrom',
+				themeColor: 'Cor do Tema',
+				display: 'Exibição',
+				darkWhileRunning: 'Modo Escuro Durante Execução',
+				clockFormat24h: 'Formato 24h',
+				saveSettings: 'Salvar Configurações',
+				// dynamic strings used in script.js
+				timeToFocus: 'Hora de focar!',
+				shortBreakLabel: 'Pausa curta',
+				longBreakLabel: 'Pausa longa',
+				sessionTimeToFocus: 'Hora de focar!',
+				timerReset: 'Timer resetado! ↺',
+				settingsSaved: 'Configurações salvas ✓',
+				completedCleared: 'Tarefas concluídas removidas',
+				allCleared: 'Todas as tarefas removidas',
+				clearAllConfirm: 'Limpar todas as tarefas?',
+				markIncomplete: 'Marcar como incompleta',
+				markComplete: 'Marcar como completa',
+			},
+			en: {
+				clock: 'Clock',
+				fullscreen: 'Fullscreen',
+				settings: 'Settings',
+				pomodoro: 'Pomodoro',
+				shortBreak: 'Short Break',
+				longBreak: 'Long Break',
+				skip: 'Skip',
+				tasks: 'Tasks',
+				clearCompleted: 'Clear completed',
+				clearAll: 'Clear all tasks',
+				taskPlaceholder: 'What are you working on?',
+				addTask: 'Add Task',
+				cancel: 'Cancel',
+				footerCopy: '© 2026, PomoFlipClock. All rights reserved.',
+				footerDev: 'Developed by <a href="https://github.com/evertonlucasdev" target="_blank" style="color:var(--accent);text-decoration:none;opacity:0.7;">Everton Lucas</a>.',
+				exitFullscreen: 'exit fullscreen',
+				timerLabel: 'Timer (minutes)',
+				automation: 'Automation',
+				autoBreak: 'Auto-start Breaks',
+				autoPomo: 'Auto-start Pomodoros',
+				longInterval: 'Long Break Interval',
+				alarmSound: 'Alarm Sound',
+				sound: 'Sound',
+				digital: 'Digital',
+				kitchen: 'Kitchen',
+				soft: 'Soft',
+				volume: 'Volume',
+				repeat: 'Repeat',
+				ambientSound: 'Ambient Sound',
+				focusSound: 'Focus Sound',
+				none: 'None',
+				rain: 'Rain',
+				brownNoise: 'Brown Noise',
+				themeColor: 'Theme Color',
+				display: 'Display',
+				darkWhileRunning: 'Dark Mode While Running',
+				clockFormat24h: '24h Clock Format',
+				saveSettings: 'Save Settings',
+				// dynamic strings
+				timeToFocus: 'Time to focus!',
+				shortBreakLabel: 'Short break',
+				longBreakLabel: 'Long break',
+				sessionTimeToFocus: 'Time to focus!',
+				timerReset: 'Timer reset! ↺',
+				settingsSaved: 'Settings saved ✓',
+				completedCleared: 'Completed tasks cleared',
+				allCleared: 'All tasks cleared',
+				clearAllConfirm: 'Clear all tasks?',
+				markIncomplete: 'Mark incomplete',
+				markComplete: 'Mark complete',
+			}
+		};
+
+		// Current language — persisted in localStorage
+		let currentLang = localStorage.getItem('pf_lang') || 'pt';
+
+		function t(key) {
+			return (TRANSLATIONS[currentLang] || TRANSLATIONS['pt'])[key] || key;
+		}
+
+		function applyTranslations() {
+			// Update <html lang>
+			document.documentElement.lang = currentLang;
+
+			// data-i18n elements (textContent)
+			document.querySelectorAll('[data-i18n]').forEach(el => {
+				const key = el.getAttribute('data-i18n');
+				if (TRANSLATIONS[currentLang][key] !== undefined) {
+					el.textContent = TRANSLATIONS[currentLang][key];
+				}
+			});
+
+			// data-i18n-html elements (innerHTML — for links etc)
+			document.querySelectorAll('[data-i18n-html]').forEach(el => {
+				const key = el.getAttribute('data-i18n-html');
+				if (TRANSLATIONS[currentLang][key] !== undefined) {
+					el.innerHTML = TRANSLATIONS[currentLang][key];
+				}
+			});
+
+			// data-i18n-placeholder elements
+			document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+				const key = el.getAttribute('data-i18n-placeholder');
+				if (TRANSLATIONS[currentLang][key] !== undefined) {
+					el.placeholder = TRANSLATIONS[currentLang][key];
+				}
+			});
+
+			// Lang toggle button
+			const isEn = currentLang === 'en';
+			document.getElementById('clock-lang-flag').textContent = isEn ? '🇧🇷' : '🇺🇸';
+			document.getElementById('clock-lang-label').textContent = isEn ? 'PT' : 'EN';
+
+			// Re-render session label so it uses the new language
+			if (typeof renderSessionLabel === 'function') renderSessionLabel();
+			// Re-render tasks so aria-labels update
+			if (typeof renderTasks === 'function') renderTasks();
+			// Re-render start/pause button text
+			if (typeof running !== 'undefined') {
+				document.getElementById('btn-startstop').textContent = running ? 'PAUSE' : 'START';
+			}
+		}
+
+		function toggleLanguage() {
+			currentLang = currentLang === 'pt' ? 'en' : 'pt';
+			localStorage.setItem('pf_lang', currentLang);
+			applyTranslations();
+		}
+
+		// Expose t() globally so script.js can use it
+		window.t = t;
+		window.currentLangRef = () => currentLang;
+
+		/* ── Fullscreen toggle ── */
+		function enterFullscreen() {
+			document.body.classList.add('clock-fullscreen');
+			const el = document.documentElement;
+			if (el.requestFullscreen) el.requestFullscreen().catch(() => { });
+			else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+		}
+
+		function exitFullscreen() {
+			document.body.classList.remove('clock-fullscreen');
+			if (document.fullscreenElement) {
+				document.exitFullscreen().catch(() => { });
+			} else if (document.webkitFullscreenElement) {
+				document.webkitExitFullscreen();
+			}
+		}
+
+		document.addEventListener('fullscreenchange', () => {
+			if (!document.fullscreenElement) {
+				document.body.classList.remove('clock-fullscreen');
+			}
+		});
+
+		document.addEventListener('keydown', e => {
+			if (e.key === 'Escape' && document.body.classList.contains('clock-fullscreen')) {
+				exitFullscreen();
+			}
+		});
+
+		/* ── Light / Dark mode ── */
+		(function initLightMode() {
+			if (localStorage.getItem('pf_lightmode') === 'light') applyLightMode(true, false);
+		})();
+
+		function applyLightMode(light, save) {
+			if (save === undefined) save = true;
+			document.body.classList.toggle('light', light);
+			document.getElementById('icon-sun').style.display = light ? 'block' : 'none';
+			document.getElementById('icon-moon').style.display = light ? 'none' : 'block';
+			if (save) localStorage.setItem('pf_lightmode', light ? 'light' : 'dark');
+		}
+
+		function toggleLightMode() {
+			applyLightMode(!document.body.classList.contains('light'));
+		}
+
+		// Apply translations on load (after script.js already ran init())
+		applyTranslations();
+	</script>
+
+</body>
+
+</html>
